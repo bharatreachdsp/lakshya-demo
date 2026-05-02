@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAKSHYA - AI Module for UAS Autonomous Targeting | DISC-1</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep:#060A18;--bg-primary:#0A0F1F;--bg-secondary:#111827;
+  --bg-surface:#1A2035;--bg-card:#1E2642;
+  --accent:#D4622B;--accent-light:#E8793F;--accent-glow:rgba(212,98,43,0.12);
+  --teal:#00D9A6;--teal-glow:rgba(0,217,166,0.12);
+  --blue:#3B82F6;--blue-glow:rgba(59,130,246,0.12);
+  --red:#EF4444;--amber:#F59E0B;--green:#10B981;
+  --text-primary:#E8ECF4;--text-secondary:#8892A8;--text-muted:#4B5563;
+  --border:rgba(255,255,255,0.06);--border-light:rgba(255,255,255,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg-deep);color:var(--text-primary);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+a{color:var(--accent-light);text-decoration:none;}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(6,10,24,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{font-size:1.4rem;font-weight:800;letter-spacing:3px;color:var(--accent);}
+.nav-links{display:flex;gap:1.5rem;align-items:center;}
+.nav-links a{color:var(--text-secondary);font-size:.82rem;font-weight:500;letter-spacing:.5px;transition:color .2s;}
+.nav-links a:hover{color:var(--accent-light);}
+.disc-badge{background:var(--accent);color:#fff;font-size:.65rem;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:1px;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 4rem;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-200px;left:50%;transform:translateX(-50%);width:800px;height:800px;background:radial-gradient(circle,var(--accent-glow) 0%,transparent 70%);pointer-events:none;}
+.hero-subtitle{font-size:.85rem;font-weight:600;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:1rem;}
+.hero-title{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:900;line-height:1.1;margin-bottom:.5rem;}
+.hero-title span{color:var(--accent);}
+.hero-hindi{font-size:1.8rem;color:var(--text-secondary);margin-bottom:1rem;font-weight:300;}
+.hero-tagline{font-size:1.1rem;color:var(--text-secondary);max-width:700px;line-height:1.7;margin-bottom:2.5rem;}
+.hero-tagline strong{color:var(--text-primary);font-weight:600;}
+
+/* STATS */
+.stats-row{display:flex;gap:2rem;flex-wrap:wrap;justify-content:center;margin-bottom:3rem;}
+.stat-item{text-align:center;min-width:120px;}
+.stat-value{font-size:2rem;font-weight:800;color:var(--accent);}
+.stat-label{font-size:.72rem;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+
+/* MODULE CARDS (hero) */
+.module-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;max-width:1100px;width:100%;margin-top:1rem;}
+.module-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;text-align:left;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.module-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 30px var(--accent-glow);}
+.module-card .mc-num{font-size:.65rem;font-weight:700;color:var(--accent);letter-spacing:2px;margin-bottom:.5rem;}
+.module-card .mc-title{font-size:1rem;font-weight:700;margin-bottom:.4rem;}
+.module-card .mc-desc{font-size:.78rem;color:var(--text-secondary);line-height:1.5;}
+.module-card .mc-icon{position:absolute;top:1rem;right:1rem;font-size:1.5rem;opacity:.3;}
+
+/* SECTIONS */
+.section{padding:5rem 2rem;max-width:1200px;margin:0 auto;}
+.section-header{margin-bottom:3rem;}
+.section-num{font-size:.7rem;font-weight:700;color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:.5rem;}
+.section-title{font-size:2rem;font-weight:800;margin-bottom:.5rem;}
+.section-desc{color:var(--text-secondary);font-size:.95rem;max-width:600px;line-height:1.6;}
+
+/* MODULE 1: TARGET DETECTION */
+.detection-container{background:var(--bg-secondary);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.detection-toolbar{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.5rem;}
+.detection-toolbar .dt-label{font-size:.75rem;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;}
+.scan-btn{background:var(--accent);color:#fff;border:none;padding:10px 24px;border-radius:8px;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;position:relative;display:flex;align-items:center;gap:8px;}
+.scan-btn:hover{background:var(--accent-light);transform:scale(1.03);}
+.scan-btn.scanning{opacity:.7;pointer-events:none;}
+.helper-arrow{display:inline-block;animation:bounce-arrow 1.2s ease-in-out infinite;color:var(--amber);font-size:1rem;margin-left:4px;}
+@keyframes bounce-arrow{0%,100%{transform:translateX(0);}50%{transform:translateX(6px);}}
+.detection-viewport{position:relative;width:100%;aspect-ratio:16/9;background:var(--bg-deep);overflow:hidden;}
+.detection-viewport svg{width:100%;height:100%;}
+.bbox{opacity:0;transition:opacity .4s ease;}
+.bbox.visible{opacity:1;}
+.bbox rect{stroke-width:2;fill:none;animation:bbox-draw .5s ease forwards;}
+@keyframes bbox-draw{from{stroke-dasharray:400;stroke-dashoffset:400;}to{stroke-dasharray:400;stroke-dashoffset:0;}}
+.det-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;fill:#fff;}
+.det-conf{font-family:'Inter',sans-serif;font-size:9px;fill:rgba(255,255,255,0.7);}
+.detection-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;padding:1.5rem;}
+.det-stat{background:var(--bg-surface);border-radius:8px;padding:1rem;text-align:center;}
+.det-stat .ds-val{font-size:1.5rem;font-weight:800;color:var(--teal);}
+.det-stat .ds-label{font-size:.7rem;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+
+/* MODULE 2: SENSOR FUSION */
+.fusion-container{display:grid;grid-template-columns:1fr 80px 1fr;gap:0;align-items:center;max-width:900px;margin:0 auto;}
+@media(max-width:768px){.fusion-container{grid-template-columns:1fr;}}
+.fusion-inputs{display:flex;flex-direction:column;gap:1rem;}
+.fusion-stream{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;position:relative;overflow:hidden;transition:all .4s;}
+.fusion-stream.active{border-color:var(--teal);box-shadow:0 0 20px var(--teal-glow);}
+.fusion-stream .fs-type{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:.3rem;}
+.fusion-stream .fs-name{font-size:1rem;font-weight:700;margin-bottom:.3rem;}
+.fusion-stream .fs-spec{font-size:.75rem;color:var(--text-muted);}
+.fusion-stream.eo .fs-type{color:var(--blue);}
+.fusion-stream.ir .fs-type{color:var(--red);}
+.fusion-stream.sar .fs-type{color:var(--amber);}
+.fusion-arrow-col{display:flex;align-items:center;justify-content:center;}
+.fusion-arrow-col svg{width:60px;height:60px;}
+.fusion-output{background:var(--bg-card);border:2px solid var(--teal);border-radius:16px;padding:2rem;text-align:center;position:relative;box-shadow:0 0 40px var(--teal-glow);}
+.fusion-output .fo-title{font-size:1.1rem;font-weight:800;color:var(--teal);margin-bottom:.5rem;}
+.fusion-output .fo-desc{font-size:.8rem;color:var(--text-secondary);line-height:1.5;}
+.fuse-btn{background:var(--teal);color:var(--bg-deep);border:none;padding:10px 24px;border-radius:8px;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:1rem;display:inline-flex;align-items:center;gap:6px;}
+.fuse-btn:hover{transform:scale(1.03);box-shadow:0 0 20px var(--teal-glow);}
+.fusion-bars{margin-top:1rem;text-align:left;}
+.fusion-bar{margin-bottom:.6rem;}
+.fusion-bar .fb-label{font-size:.68rem;color:var(--text-muted);margin-bottom:3px;display:flex;justify-content:space-between;}
+.fusion-bar .fb-track{height:6px;background:var(--bg-deep);border-radius:3px;overflow:hidden;}
+.fusion-bar .fb-fill{height:100%;border-radius:3px;width:0;transition:width 1s ease;}
+
+/* MODULE 3: GEOLOCATION */
+.geo-container{background:var(--bg-secondary);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.geo-viewport{position:relative;width:100%;aspect-ratio:16/9;background:var(--bg-deep);}
+.geo-viewport svg{width:100%;height:100%;}
+.geo-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;padding:1.5rem;}
+.geo-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;padding:1.2rem;}
+.geo-card .gc-label{font-size:.65rem;font-weight:600;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin-bottom:.5rem;}
+.geo-card .gc-value{font-size:1.1rem;font-weight:700;font-family:'Inter',monospace;}
+.geo-card .gc-value.coord{color:var(--teal);}
+.geo-card .gc-value.cep{color:var(--amber);}
+.geo-card .gc-value.fire{color:var(--red);}
+.geo-btn{background:var(--blue);color:#fff;border:none;padding:10px 24px;border-radius:8px;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;margin:0 1.5rem 1.5rem;}
+.geo-btn:hover{background:#5B9BFF;transform:scale(1.03);}
+
+/* MODULE 4: MISSION DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;}
+.dash-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;transition:all .3s;}
+.dash-card:hover{border-color:var(--border-light);}
+.dash-card .dc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+.dash-card .dc-title{font-size:.75rem;font-weight:600;letter-spacing:1px;color:var(--text-muted);text-transform:uppercase;}
+.dash-card .dc-badge{font-size:.6rem;font-weight:700;padding:3px 8px;border-radius:10px;}
+.dash-card .dc-value{font-size:2rem;font-weight:800;margin-bottom:.2rem;}
+.dash-card .dc-sub{font-size:.75rem;color:var(--text-secondary);}
+.badge-green{background:rgba(16,185,129,0.15);color:var(--green);}
+.badge-amber{background:rgba(245,158,11,0.15);color:var(--amber);}
+.badge-red{background:rgba(239,68,68,0.15);color:var(--red);}
+.badge-blue{background:rgba(59,130,246,0.15);color:var(--blue);}
+
+/* TIMELINE */
+.timeline{position:relative;padding:2rem 0;margin-top:2rem;}
+.timeline::before{content:'';position:absolute;left:20px;top:0;bottom:0;width:2px;background:var(--border-light);}
+.tl-item{position:relative;padding-left:50px;margin-bottom:1.5rem;}
+.tl-item::before{content:'';position:absolute;left:14px;top:6px;width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);background:var(--bg-deep);}
+.tl-item.active::before{background:var(--accent);box-shadow:0 0 10px var(--accent-glow);}
+.tl-time{font-size:.7rem;color:var(--text-muted);letter-spacing:1px;margin-bottom:2px;}
+.tl-title{font-size:.9rem;font-weight:600;margin-bottom:2px;}
+.tl-desc{font-size:.78rem;color:var(--text-secondary);}
+
+/* AI CHAT */
+.chat-container{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin-top:2rem;overflow:hidden;}
+.chat-header{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.5rem;}
+.chat-header .ch-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.chat-header .ch-title{font-size:.8rem;font-weight:600;}
+.chat-messages{padding:1.5rem;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:1rem;}
+.chat-msg{max-width:80%;padding:.8rem 1rem;border-radius:10px;font-size:.82rem;line-height:1.5;}
+.chat-msg.ai{background:var(--bg-surface);border:1px solid var(--border);align-self:flex-start;}
+.chat-msg.user{background:var(--accent);color:#fff;align-self:flex-end;}
+.chat-input-row{display:flex;padding:1rem;border-top:1px solid var(--border);gap:.5rem;}
+.chat-input{flex:1;background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text-primary);font-family:'Inter',sans-serif;font-size:.82rem;outline:none;}
+.chat-input:focus{border-color:var(--accent);}
+.chat-send{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-family:'Inter',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;}
+
+/* FOOTER */
+.footer{text-align:center;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:4rem;}
+.footer p{font-size:.75rem;color:var(--text-muted);}
+.footer .f-brand{font-size:1rem;font-weight:800;color:var(--accent);letter-spacing:2px;margin-bottom:.3rem;}
+
+/* SMOOTH SCROLL */
+html{scroll-behavior:smooth;}
+section{scroll-margin-top:70px;}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .nav{padding:0 1rem;}
+  .nav-links{gap:.8rem;}
+  .hero{padding:5rem 1rem 3rem;}
+  .stats-row{gap:1rem;}
+  .section{padding:3rem 1rem;}
+  .fusion-container{grid-template-columns:1fr;}
+  .fusion-arrow-col{transform:rotate(90deg);padding:1rem 0;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">LAKSHYA</div>
+  <div class="nav-links">
+    <a href="#detection">Detection</a>
+    <a href="#fusion">Fusion</a>
+    <a href="#geolocation">Geolocation</a>
+    <a href="#dashboard">Dashboard</a>
+    <span class="disc-badge">DISC-1</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-subtitle">iDEX DISC 14 &mdash; Challenge 1</div>
+  <h1 class="hero-title"><span>LAKSHYA</span></h1>
+  <div class="hero-hindi">&#x0932;&#x0915;&#x094D;&#x0937;&#x094D;&#x092F;</div>
+  <p class="hero-tagline">
+    Autonomous <strong>target detection, recognition, identification &amp; targeting</strong> at the edge &mdash;
+    from raw multi-sensor ISR feeds to <strong>WGS-84 targeting coordinates</strong> in milliseconds, entirely onboard the UAS.
+  </p>
+
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-value">275</div><div class="stat-label">TOPS Compute</div></div>
+    <div class="stat-item"><div class="stat-value">15+</div><div class="stat-label">FPS Real-Time</div></div>
+    <div class="stat-item"><div class="stat-value">80+</div><div class="stat-label">Target Classes</div></div>
+    <div class="stat-item"><div class="stat-value">7</div><div class="stat-label">Sensor Feeds</div></div>
+    <div class="stat-item"><div class="stat-value">1.5</div><div class="stat-label">kg Module</div></div>
+  </div>
+
+  <div class="module-cards">
+    <a class="module-card" href="#detection">
+      <div class="mc-num">MODULE 01</div>
+      <div class="mc-title">Target Detection &amp; Classification</div>
+      <div class="mc-desc">YOLOv8/RT-DETR powered detection with military-grade 80+ class taxonomy on edge hardware.</div>
+    </a>
+    <a class="module-card" href="#fusion">
+      <div class="mc-num">MODULE 02</div>
+      <div class="mc-title">Multi-Sensor Fusion</div>
+      <div class="mc-desc">Bayesian confidence-weighted fusion of EO, IR and SAR data streams into unified intelligence.</div>
+    </a>
+    <a class="module-card" href="#geolocation">
+      <div class="mc-num">MODULE 03</div>
+      <div class="mc-title">Geolocation Engine</div>
+      <div class="mc-desc">Photogrammetric ray-casting with GNSS+INS fusion for precise WGS-84 targeting coordinates.</div>
+    </a>
+    <a class="module-card" href="#dashboard">
+      <div class="mc-num">MODULE 04</div>
+      <div class="mc-title">Mission Dashboard</div>
+      <div class="mc-desc">Real-time C2 analytics, engagement timeline, priority engine and AI tactical assistant.</div>
+    </a>
+  </div>
+</section>
+
+<!-- MODULE 1: DETECTION -->
+<section id="detection" class="section">
+  <div class="section-header">
+    <div class="section-num">Module 01</div>
+    <h2 class="section-title">Target Detection &amp; Classification</h2>
+    <p class="section-desc">Real-time object detection using YOLOv8 optimised with TensorRT INT8 on NVIDIA Jetson AGX Orin. Military target taxonomy with 80+ classes across 6 super-categories.</p>
+  </div>
+
+  <div class="detection-container">
+    <div class="detection-toolbar">
+      <span class="dt-label">Aerial ISR Feed &mdash; EO 1080p</span>
+      <button class="scan-btn" id="scanBtn" onclick="runDetection()">
+        &#x25B6; Run YOLO Scan <span class="helper-arrow">&rarr;</span>
+      </button>
+    </div>
+    <div class="detection-viewport">
+      <svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" id="detSvg">
+        <!-- Terrain background -->
+        <defs>
+          <linearGradient id="terrainGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a2a1a"/>
+            <stop offset="100%" stop-color="#0d1a0d"/>
+          </linearGradient>
+          <filter id="scanline">
+            <feTurbulence baseFrequency="0 0.5" numOctaves="1" result="t"/>
+            <feColorMatrix type="saturate" values="0" in="t" result="t2"/>
+            <feComposite in="SourceGraphic" in2="t2" operator="in"/>
+          </filter>
+        </defs>
+        <rect width="960" height="540" fill="url(#terrainGrad)"/>
+        <!-- Roads -->
+        <line x1="100" y1="300" x2="860" y2="280" stroke="#2a3a2a" stroke-width="12"/>
+        <line x1="500" y1="50" x2="480" y2="500" stroke="#2a3a2a" stroke-width="10"/>
+        <!-- Terrain features -->
+        <ellipse cx="200" cy="150" rx="80" ry="40" fill="#1e2e1e" opacity=".6"/>
+        <ellipse cx="700" cy="400" rx="100" ry="50" fill="#1e2e1e" opacity=".5"/>
+        <rect x="600" y="100" width="60" height="40" fill="#252525" rx="2"/>
+        <rect x="680" y="110" width="50" height="30" fill="#252525" rx="2"/>
+        <!-- Vehicles (targets) -->
+        <rect x="180" y="270" width="45" height="22" fill="#3a4a3a" rx="3"/>
+        <rect x="190" y="275" width="12" height="12" fill="#4a5a4a" rx="6"/>
+        <rect x="350" y="260" width="50" height="25" fill="#3d4d3d" rx="2"/>
+        <rect x="355" y="250" width="15" height="10" fill="#4d5d4d" rx="1"/>
+        <rect x="520" y="200" width="35" height="18" fill="#384838" rx="2"/>
+        <rect x="720" y="300" width="55" height="28" fill="#3a4a3a" rx="3"/>
+        <rect x="735" y="290" width="18" height="12" fill="#4a5a4a" rx="1"/>
+        <!-- Personnel groups -->
+        <circle cx="300" cy="400" r="4" fill="#4a5a4a"/>
+        <circle cx="310" cy="405" r="4" fill="#4a5a4a"/>
+        <circle cx="305" cy="395" r="4" fill="#4a5a4a"/>
+        <!-- Installation -->
+        <rect x="600" y="100" width="60" height="40" fill="#303030" rx="2"/>
+        <rect x="680" y="110" width="50" height="30" fill="#303030" rx="2"/>
+        <line x1="630" y1="90" x2="630" y2="70" stroke="#404040" stroke-width="2"/>
+
+        <!-- Bounding boxes (hidden initially) -->
+        <g class="bbox" id="bb1">
+          <rect x="168" y="258" width="68" height="42" stroke="#EF4444" rx="3"/>
+          <rect x="168" y="244" width="88" height="14" fill="#EF4444" rx="2"/>
+          <text x="172" y="254" class="det-label">MBT T-72</text>
+          <text x="237" y="254" class="det-conf">94%</text>
+        </g>
+        <g class="bbox" id="bb2">
+          <rect x="338" y="240" width="75" height="52" stroke="#EF4444" rx="3"/>
+          <rect x="338" y="226" width="78" height="14" fill="#EF4444" rx="2"/>
+          <text x="342" y="236" class="det-label">IFV BMP-2</text>
+          <text x="401" y="236" class="det-conf">91%</text>
+        </g>
+        <g class="bbox" id="bb3">
+          <rect x="508" y="188" width="58" height="38" stroke="#F59E0B" rx="3"/>
+          <rect x="508" y="174" width="90" height="14" fill="#F59E0B" rx="2"/>
+          <text x="512" y="184" class="det-label">Logistics Truck</text>
+          <text x="582" y="184" class="det-conf">87%</text>
+        </g>
+        <g class="bbox" id="bb4">
+          <rect x="708" y="280" width="78" height="56" stroke="#EF4444" rx="3"/>
+          <rect x="708" y="266" width="88" height="14" fill="#EF4444" rx="2"/>
+          <text x="712" y="276" class="det-label">MBT T-90</text>
+          <text x="778" y="276" class="det-conf">96%</text>
+        </g>
+        <g class="bbox" id="bb5">
+          <rect x="286" y="382" width="42" height="38" stroke="#3B82F6" rx="3"/>
+          <rect x="286" y="368" width="86" height="14" fill="#3B82F6" rx="2"/>
+          <text x="290" y="378" class="det-label">Personnel (3)</text>
+          <text x="356" y="378" class="det-conf">82%</text>
+        </g>
+        <g class="bbox" id="bb6">
+          <rect x="588" y="88" width="155" height="62" stroke="#10B981" rx="3"/>
+          <rect x="588" y="74" width="104" height="14" fill="#10B981" rx="2"/>
+          <text x="592" y="84" class="det-label">HQ Installation</text>
+          <text x="677" y="84" class="det-conf">89%</text>
+        </g>
+
+        <!-- Scan line (animated) -->
+        <rect id="scanLine" x="0" y="0" width="960" height="3" fill="rgba(0,217,166,0.6)" opacity="0"/>
+      </svg>
+    </div>
+    <div class="detection-stats" id="detStats" style="opacity:0;transition:opacity .5s;">
+      <div class="det-stat"><div class="ds-val" id="dsTargets">0</div><div class="ds-label">Targets Detected</div></div>
+      <div class="det-stat"><div class="ds-val" id="dsFps">0</div><div class="ds-label">Inference FPS</div></div>
+      <div class="det-stat"><div class="ds-val" id="dsConf">0%</div><div class="ds-label">Avg Confidence</div></div>
+      <div class="det-stat"><div class="ds-val" id="dsLatency">0</div><div class="ds-label">Latency (ms)</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 2: SENSOR FUSION -->
+<section id="fusion" class="section">
+  <div class="section-header">
+    <div class="section-num">Module 02</div>
+    <h2 class="section-title">Multi-Sensor Fusion</h2>
+    <p class="section-desc">Late fusion with Bayesian confidence-weighted aggregation. Each sensor runs an independent optimised detector &mdash; the fusion layer correlates and combines for superior accuracy.</p>
+  </div>
+
+  <div class="fusion-container">
+    <div class="fusion-inputs">
+      <div class="fusion-stream eo" id="fsEo">
+        <div class="fs-type">Electro-Optical</div>
+        <div class="fs-name">EO Camera Stream</div>
+        <div class="fs-spec">1920 &times; 1080 @ 30fps &bull; H.265 &bull; ~5 Mbps</div>
+      </div>
+      <div class="fusion-stream ir" id="fsIr">
+        <div class="fs-type">Infrared / Thermal</div>
+        <div class="fs-name">LWIR Thermal Stream</div>
+        <div class="fs-spec">640 &times; 480 @ 30fps &bull; 14-bit &bull; ~2 Mbps</div>
+      </div>
+      <div class="fusion-stream sar" id="fsSar">
+        <div class="fs-type">Synthetic Aperture Radar</div>
+        <div class="fs-name">SAR Data Stream</div>
+        <div class="fs-spec">Multispectral bands &bull; All-weather &bull; ~1 Mbps</div>
+      </div>
+    </div>
+
+    <div class="fusion-arrow-col">
+      <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 30 L40 30" stroke="var(--teal)" stroke-width="2" stroke-dasharray="4 4">
+          <animate attributeName="stroke-dashoffset" from="8" to="0" dur="1s" repeatCount="indefinite"/>
+        </path>
+        <polygon points="42,24 54,30 42,36" fill="var(--teal)"/>
+      </svg>
+    </div>
+
+    <div class="fusion-output" id="fusionOut">
+      <div class="fo-title">Fused Intelligence Picture</div>
+      <div class="fo-desc">Bayesian confidence-weighted aggregation across all sensor modalities. Single unified target list with enhanced classification accuracy.</div>
+      <button class="fuse-btn" onclick="runFusion()">&#x26A1; Activate Fusion <span class="helper-arrow">&rarr;</span></button>
+      <div class="fusion-bars" id="fusionBars" style="display:none;">
+        <div class="fusion-bar">
+          <div class="fb-label"><span>EO Confidence</span><span id="fbEoVal">0%</span></div>
+          <div class="fb-track"><div class="fb-fill" id="fbEo" style="background:var(--blue);"></div></div>
+        </div>
+        <div class="fusion-bar">
+          <div class="fb-label"><span>IR Confidence</span><span id="fbIrVal">0%</span></div>
+          <div class="fb-track"><div class="fb-fill" id="fbIr" style="background:var(--red);"></div></div>
+        </div>
+        <div class="fusion-bar">
+          <div class="fb-label"><span>SAR Confidence</span><span id="fbSarVal">0%</span></div>
+          <div class="fb-track"><div class="fb-fill" id="fbSar" style="background:var(--amber);"></div></div>
+        </div>
+        <div class="fusion-bar">
+          <div class="fb-label"><span>Fused Confidence</span><span id="fbFusedVal">0%</span></div>
+          <div class="fb-track"><div class="fb-fill" id="fbFused" style="background:var(--teal);"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 3: GEOLOCATION -->
+<section id="geolocation" class="section">
+  <div class="section-header">
+    <div class="section-num">Module 03</div>
+    <h2 class="section-title">Geolocation Engine</h2>
+    <p class="section-desc">Photogrammetric ray-casting from camera sensor through pixel coordinates to terrain intersection. GNSS+INS fused positioning with SRTM DEM terrain correction.</p>
+  </div>
+
+  <div class="geo-container">
+    <div class="geo-viewport">
+      <svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" id="geoSvg">
+        <defs>
+          <linearGradient id="mapGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0a1628"/>
+            <stop offset="100%" stop-color="#0d1e2e"/>
+          </linearGradient>
+        </defs>
+        <rect width="960" height="540" fill="url(#mapGrad)"/>
+        <!-- Grid -->
+        <g stroke="rgba(255,255,255,0.04)" stroke-width="1">
+          <line x1="0" y1="90" x2="960" y2="90"/><line x1="0" y1="180" x2="960" y2="180"/>
+          <line x1="0" y1="270" x2="960" y2="270"/><line x1="0" y1="360" x2="960" y2="360"/>
+          <line x1="0" y1="450" x2="960" y2="450"/>
+          <line x1="160" y1="0" x2="160" y2="540"/><line x1="320" y1="0" x2="320" y2="540"/>
+          <line x1="480" y1="0" x2="480" y2="540"/><line x1="640" y1="0" x2="640" y2="540"/>
+          <line x1="800" y1="0" x2="800" y2="540"/>
+        </g>
+        <!-- Terrain contours -->
+        <path d="M100,400 Q300,350 500,380 Q700,410 900,370" fill="none" stroke="rgba(0,217,166,0.1)" stroke-width="1"/>
+        <path d="M50,350 Q250,300 450,330 Q650,360 850,320" fill="none" stroke="rgba(0,217,166,0.08)" stroke-width="1"/>
+        <!-- Roads -->
+        <line x1="200" y1="100" x2="750" y2="450" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+        <line x1="100" y1="300" x2="900" y2="280" stroke="rgba(255,255,255,0.06)" stroke-width="3"/>
+
+        <!-- Drone position -->
+        <g id="dronePos">
+          <circle cx="480" cy="120" r="8" fill="none" stroke="var(--blue)" stroke-width="2"/>
+          <circle cx="480" cy="120" r="3" fill="var(--blue)"/>
+          <text x="495" y="115" fill="var(--blue)" font-family="Inter" font-size="10" font-weight="600">UAS POSITION</text>
+          <text x="495" y="128" fill="var(--text-muted)" font-family="Inter" font-size="9">ALT: 1500m AGL</text>
+        </g>
+
+        <!-- Target marker (hidden initially) -->
+        <g id="targetMarker" opacity="0">
+          <!-- CEP circle -->
+          <circle cx="550" cy="340" r="0" fill="none" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="4 3" id="cepCircle">
+            <animate attributeName="r" from="0" to="35" dur="0.8s" fill="freeze" begin="indefinite" id="cepAnim"/>
+          </circle>
+          <!-- Target crosshair -->
+          <line x1="540" y1="340" x2="560" y2="340" stroke="var(--red)" stroke-width="2"/>
+          <line x1="550" y1="330" x2="550" y2="350" stroke="var(--red)" stroke-width="2"/>
+          <circle cx="550" cy="340" r="6" fill="none" stroke="var(--red)" stroke-width="1.5"/>
+          <!-- Raycast line from drone to target -->
+          <line x1="480" y1="120" x2="550" y2="340" stroke="var(--accent)" stroke-width="1" stroke-dasharray="6 4" opacity="0.6"/>
+          <!-- Label -->
+          <rect x="565" y="320" width="160" height="48" fill="rgba(10,15,31,0.9)" stroke="var(--red)" stroke-width="1" rx="4"/>
+          <text x="575" y="336" fill="var(--red)" font-family="Inter" font-size="10" font-weight="700">TARGET #4 &mdash; MBT T-90</text>
+          <text x="575" y="350" fill="var(--teal)" font-family="Inter,monospace" font-size="9">34.0821&#176;N, 74.7973&#176;E</text>
+          <text x="575" y="362" fill="var(--amber)" font-family="Inter" font-size="9">CEP: 8.2m | Range: 2.7km</text>
+        </g>
+
+        <!-- Fire solution (hidden initially) -->
+        <g id="fireSolution" opacity="0">
+          <rect x="60" y="420" width="220" height="95" fill="rgba(10,15,31,0.92)" stroke="var(--red)" stroke-width="1" rx="6"/>
+          <text x="75" y="440" fill="var(--red)" font-family="Inter" font-size="10" font-weight="700" letter-spacing="1">FIRE SOLUTION</text>
+          <text x="75" y="458" fill="var(--text-secondary)" font-family="Inter" font-size="9">Bearing: 047&#176; MAG</text>
+          <text x="75" y="472" fill="var(--text-secondary)" font-family="Inter" font-size="9">Range: 2,714m</text>
+          <text x="75" y="486" fill="var(--text-secondary)" font-family="Inter" font-size="9">Elevation: -12.4&#176;</text>
+          <text x="75" y="500" fill="var(--amber)" font-family="Inter" font-size="9" font-weight="600">Rec: Dhanush 155mm, HE Fuze</text>
+        </g>
+      </svg>
+    </div>
+    <button class="geo-btn" onclick="runGeolocation()">&#x1F4CD; Compute Target Coordinates <span class="helper-arrow">&rarr;</span></button>
+    <div class="geo-panel" id="geoPanel" style="opacity:0;transition:opacity .5s;">
+      <div class="geo-card">
+        <div class="gc-label">Target Coordinates</div>
+        <div class="gc-value coord" id="geoCoord">&mdash;</div>
+      </div>
+      <div class="geo-card">
+        <div class="gc-label">Circular Error Probable</div>
+        <div class="gc-value cep" id="geoCep">&mdash;</div>
+      </div>
+      <div class="geo-card">
+        <div class="gc-label">Slant Range</div>
+        <div class="gc-value" id="geoRange">&mdash;</div>
+      </div>
+      <div class="geo-card">
+        <div class="gc-label">Fire Solution</div>
+        <div class="gc-value fire" id="geoFire">&mdash;</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 4: DASHBOARD -->
+<section id="dashboard" class="section">
+  <div class="section-header">
+    <div class="section-num">Module 04</div>
+    <h2 class="section-title">Mission Dashboard</h2>
+    <p class="section-desc">Real-time situational awareness with AI-powered priority engine, engagement timeline, and tactical assistant integrated into the C2 workflow.</p>
+  </div>
+
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="dc-header">
+        <span class="dc-title">Active Targets</span>
+        <span class="dc-badge badge-red">LIVE</span>
+      </div>
+      <div class="dc-value" style="color:var(--red);">6</div>
+      <div class="dc-sub">3 Priority-1 &bull; 2 Priority-2 &bull; 1 Priority-3</div>
+    </div>
+    <div class="dash-card">
+      <div class="dc-header">
+        <span class="dc-title">Sensor Feeds</span>
+        <span class="dc-badge badge-green">ONLINE</span>
+      </div>
+      <div class="dc-value" style="color:var(--teal);">7 / 7</div>
+      <div class="dc-sub">1 Mothership + 6 Sub-drones</div>
+    </div>
+    <div class="dash-card">
+      <div class="dc-header">
+        <span class="dc-title">Inference Rate</span>
+        <span class="dc-badge badge-blue">OPTIMAL</span>
+      </div>
+      <div class="dc-value" style="color:var(--blue);">22.4 FPS</div>
+      <div class="dc-sub">Multi-stream &bull; TensorRT INT8</div>
+    </div>
+    <div class="dash-card">
+      <div class="dc-header">
+        <span class="dc-title">Mission Time</span>
+        <span class="dc-badge badge-amber">ACTIVE</span>
+      </div>
+      <div class="dc-value" style="color:var(--amber);">04:32:18</div>
+      <div class="dc-sub">Endurance remaining: 19h 28m</div>
+    </div>
+  </div>
+
+  <!-- ENGAGEMENT TIMELINE -->
+  <div class="timeline">
+    <div class="tl-item active">
+      <div class="tl-time">T+04:32:18</div>
+      <div class="tl-title">Target #4 (T-90) &mdash; Priority 1 Acquired</div>
+      <div class="tl-desc">High-confidence detection via EO+IR fusion. Fire solution generated. Awaiting commander approval.</div>
+    </div>
+    <div class="tl-item active">
+      <div class="tl-time">T+04:28:41</div>
+      <div class="tl-title">Sub-drone #3 Re-tasked</div>
+      <div class="tl-desc">AI Priority Engine directed sub-drone #3 to converge on sector Delta for close inspection of suspected SAM site.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">T+04:15:07</div>
+      <div class="tl-title">Target #2 (BMP-2) &mdash; Track Maintained</div>
+      <div class="tl-desc">Target moving NE at 12 km/h. ByteTrack persistent ID maintained through partial occlusion behind terrain feature.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">T+03:52:33</div>
+      <div class="tl-title">Decoy Rejected</div>
+      <div class="tl-desc">IR anomaly detected at grid ref 34.09N/74.81E. Classification: inflatable decoy (confidence 78%). Removed from target list.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">T+00:00:00</div>
+      <div class="tl-title">Mission Initiated</div>
+      <div class="tl-desc">Mothership launched with 6 sub-drones. AI Module online. All 7 sensor feeds active. LAKSHYA operational.</div>
+    </div>
+  </div>
+
+  <!-- AI CHAT -->
+  <div class="chat-container">
+    <div class="chat-header">
+      <span class="ch-dot"></span>
+      <span class="ch-title">LAKSHYA Tactical AI Assistant</span>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg ai">LAKSHYA online. 7 sensor feeds active. 6 targets tracked. 3 fire solutions ready. How can I assist, Commander?</div>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" placeholder="Ask about targets, priority, engagement options..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">Send <span class="helper-arrow">&rarr;</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="f-brand">LAKSHYA</div>
+  <p>Panache Solutions &amp; Logistics LLP &mdash; iDEX DISC 14, Challenge 1</p>
+  <p style="margin-top:.3rem;">AI Module for UAS Autonomous Recognition, Identification &amp; Targeting</p>
+</footer>
+
+<script>
+// MODULE 1: DETECTION SCAN
+function runDetection(){
+  const btn=document.getElementById('scanBtn');
+  if(btn.classList.contains('scanning'))return;
+  btn.classList.add('scanning');
+  btn.innerHTML='&#x23F3; Scanning...';
+
+  // Reset
+  document.querySelectorAll('.bbox').forEach(b=>b.classList.remove('visible'));
+  document.getElementById('detStats').style.opacity='0';
+
+  // Animate scan line
+  const scanLine=document.getElementById('scanLine');
+  scanLine.setAttribute('opacity','1');
+  let y=0;
+  const scanInterval=setInterval(()=>{
+    y+=4;
+    scanLine.setAttribute('y',y);
+    if(y>=540){clearInterval(scanInterval);scanLine.setAttribute('opacity','0');}
+  },8);
+
+  // Show bounding boxes sequentially
+  const boxes=['bb1','bb2','bb3','bb4','bb5','bb6'];
+  boxes.forEach((id,i)=>{
+    setTimeout(()=>{
+      document.getElementById(id).classList.add('visible');
+    },400+i*350);
+  });
+
+  // Show stats
+  setTimeout(()=>{
+    document.getElementById('detStats').style.opacity='1';
+    animateValue('dsTargets',0,6,800);
+    animateValue('dsFps',0,22,600);
+    document.getElementById('dsConf').textContent='89.8%';
+    document.getElementById('dsLatency').textContent='44ms';
+    btn.classList.remove('scanning');
+    btn.innerHTML='&#x25B6; Run YOLO Scan <span class="helper-arrow">&rarr;</span>';
+  },2800);
+}
+
+function animateValue(id,start,end,duration){
+  const el=document.getElementById(id);
+  const step=(end-start)/((duration/16)|0);
+  let current=start;
+  const timer=setInterval(()=>{
+    current+=step;
+    if(current>=end){current=end;clearInterval(timer);}
+    el.textContent=Math.round(current);
+  },16);
+}
+
+// MODULE 2: SENSOR FUSION
+function runFusion(){
+  const streams=['fsEo','fsIr','fsSar'];
+  streams.forEach((id,i)=>{
+    setTimeout(()=>document.getElementById(id).classList.add('active'),i*400);
+  });
+
+  document.getElementById('fusionBars').style.display='block';
+
+  setTimeout(()=>{
+    const vals=[{id:'fbEo',valId:'fbEoVal',w:82},{id:'fbIr',valId:'fbIrVal',w:76},{id:'fbSar',valId:'fbSarVal',w:68},{id:'fbFused',valId:'fbFusedVal',w:96}];
+    vals.forEach((v,i)=>{
+      setTimeout(()=>{
+        document.getElementById(v.id).style.width=v.w+'%';
+        document.getElementById(v.valId).textContent=v.w+'%';
+      },i*300);
+    });
+  },1200);
+}
+
+// MODULE 3: GEOLOCATION
+function runGeolocation(){
+  const marker=document.getElementById('targetMarker');
+  const fire=document.getElementById('fireSolution');
+  const panel=document.getElementById('geoPanel');
+
+  marker.setAttribute('opacity','1');
+  document.getElementById('cepAnim').beginElement();
+
+  setTimeout(()=>{
+    fire.setAttribute('opacity','1');
+  },600);
+
+  setTimeout(()=>{
+    panel.style.opacity='1';
+    document.getElementById('geoCoord').textContent='34.0821°N, 74.7973°E';
+    document.getElementById('geoCep').textContent='CEP 8.2m';
+    document.getElementById('geoRange').textContent='2,714m';
+    document.getElementById('geoFire').textContent='Dhanush 155mm HE';
+  },1000);
+}
+
+// MODULE 4: AI CHAT
+const chatResponses={
+  'target':'Currently tracking 6 targets. Priority 1: Target #4 (T-90, 34.0821N/74.7973E, confidence 96%), Target #1 (T-72, confidence 94%), Target #2 (BMP-2, confidence 91%). All fire solutions computed and ready.',
+  'priority':'Priority ranking: (1) T-90 MBT at 2.7km &mdash; high threat, moving NE. (2) T-72 MBT at 3.1km &mdash; static, partial concealment. (3) BMP-2 IFV at 2.2km &mdash; moving with infantry support. Recommend engaging T-90 first due to proximity and movement vector.',
+  'status':'LAKSHYA Module Status: All systems nominal. Jetson AGX Orin at 72% utilisation. Temperature 68 deg C (within limits). 7/7 sensor feeds active. Inference rate 22.4 FPS. Storage: 412 GB remaining (est. 14.2 hours recording). Endurance: 19h 28m.',
+  'engage':'Fire solution for Priority 1 target (T-90): Bearing 047 deg MAG, Range 2714m, Elevation -12.4 deg. Recommended weapon: Dhanush 155mm battery, HE fuze. Awaiting your authorisation, Commander. Note: human-on-the-loop protocol active &mdash; engagement requires explicit commander approval.',
+  'sub':'Sub-drone deployment: #1 sector Alpha (NW), #2 sector Bravo (NE), #3 re-tasked to sector Delta (close inspection of suspected SAM site), #4 sector Echo (SE), #5 sector Foxtrot (S), #6 sector Golf (SW). All feeds nominal. Mesh link latency: avg 12ms.',
+  'default':'Understood, Commander. I can provide target analysis, priority rankings, engagement recommendations, sensor status, or sub-drone tasking. What would you like to know?'
+};
+
+function sendChat(){
+  const input=document.getElementById('chatInput');
+  const msg=input.value.trim();
+  if(!msg)return;
+  const container=document.getElementById('chatMessages');
+  container.innerHTML+='<div class="chat-msg user">'+msg+'</div>';
+  input.value='';
+  const lower=msg.toLowerCase();
+  let response=chatResponses['default'];
+  if(lower.includes('target'))response=chatResponses['target'];
+  else if(lower.includes('priori'))response=chatResponses['priority'];
+  else if(lower.includes('status')||lower.includes('health'))response=chatResponses['status'];
+  else if(lower.includes('engage')||lower.includes('fire')||lower.includes('shoot'))response=chatResponses['engage'];
+  else if(lower.includes('sub')||lower.includes('drone')||lower.includes('swarm'))response=chatResponses['sub'];
+
+  setTimeout(()=>{
+    container.innerHTML+='<div class="chat-msg ai">'+response+'</div>';
+    container.scrollTop=container.scrollHeight;
+  },600);
+}
+</script>
+</body>
+</html>
